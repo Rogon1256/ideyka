@@ -1,0 +1,48 @@
+:root {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #242c27; background: #f6f7f5; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.55;}
+* {box-sizing: border-box;}
+body {margin: 0; min-width: 320px;}
+button, input, textarea {font: inherit;}
+a {color: #365845; text-underline-offset: 3px;}
+button, .auth-tabs a {transition: background .15s, border-color .15s;}
+button {cursor: pointer; border: 1px solid #d5dad4; border-radius: 6px; background: #fff; padding: 9px 16px; color: #27382d; font-weight: 500; white-space: nowrap;}
+button:hover {background: #eff2ed; border-color: #bac4b9;}
+button:disabled {opacity: .5; cursor: not-allowed;}
+button.primary {background: #365845; border-color: #365845; color: white;}
+button.primary:hover {background: #284634;}
+button.quiet {background: transparent; border-color: transparent; padding: 6px 9px;}
+button.quiet:hover {background: #e9eee7;}
+button.danger {color: #9c3939;}
+:focus-visible {outline: 2px solid #365845; outline-offset: 3px;}
+input:not([type=checkbox]), textarea {display: block; width: 100%; padding: 11px 12px; border: 1px solid #ced5cd; border-radius: 6px; color: #242c27; background: #fff;}
+input::placeholder, textarea::placeholder {color: #7d877f;}
+textarea {resize: vertical; min-height: 95px; line-height: 1.65;}
+input[type=checkbox] {width: 17px; height: 17px; accent-color: #365845; flex: 0 0 auto; margin: 0;}
+input:disabled, textarea:disabled {background: #f1f3ef; color: #7e877e;}
+label {display: block; font-size: 14px; font-weight: 500; margin-bottom: 7px;}
+.check {display: inline-flex; gap: 9px; align-items: center; margin: 0; font-weight: 400;}
+h1, h2, h3, p {margin: 0;}
+h1 {font-size: clamp(29px, 4vw, 36px); letter-spacing: -.035em; font-weight: 600; line-height: 1.25;}
+h2 {font-size: 17px; font-weight: 600; letter-spacing: -.015em;}
+h3 {font-size: 15px; font-weight: 600;}
+.site-header {border-bottom: 1px solid #dfe4dc; background: #fbfcfa;}
+.header-inner {max-width: 940px; margin: 0 auto; min-height: 76px; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px;}
+.brand {font-size: 26px; font-weight: 650; letter-spacing: -.055em; text-decoration: none; color: #263a2d;}
+.brand span {color: #80907b;}
+.account {display: flex; gap: 16px; align-items: center; font-size: 14px;}
+.account span {overflow-wrap: anywhere;}
+.shell {max-width: 900px; margin: 0 auto; padding: 48px 24px;}
+.auth-layout {max-width: 442px; margin: 0 auto; padding: 64px 24px 60px; min-height: calc(100vh - 150px);}
+.eyebrow {color: #586e5c; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 14px;}
+.intro {color: #6a756b; margin-top: 12px; font-size: 15px; line-height: 1.7;}
+.auth-tabs {display: flex; gap: 28px; border-bottom: 1px solid #dce1d8; margin: 28px 0 25px;}
+.auth-tabs a {text-decoration: none; color: #707b71; padding: 9px 0; border-bottom: 2px solid transparent; margin-bottom: -1px;}
+.auth-tabs a[aria-current=page] {color: #365845; border-bottom-color: #365845; font-weight: 600;}
+.auth-form > label:not(:first-child) {margin-top: 21px;}
+.field-help {font-size: 12px; color: #717b71; line-height: 1.6; margin-top: 7px;}
+.full {width: 100%; margin-top: 27px;}
+.message {border: 1px solid #d9e1d7; background: #eef2ea; padding: 11px 13px; border-radius: 6px; font-size: 14px; margin-top: 16px; overflow-wrap: anywhere;}
+.message.error {background: #faf0ed; border-color: #eacfc7; color: #933f31;}
+.message.success {color: #365845;}
+.auth-form .message a {font-weight: 600;}
+.site-footer {text-align: center; font-size: 11px; color: #737e71; padding: 22px 20px; border-top: 1px solid #e0e5dc;}
+@media (max-width: 600px) {.header-inner {min-height: 65px; padding: 0 18px;}.shell {padding: 32px 18px;}.auth-layout {padding-top: 40px;}.account {gap: 5px;}}
