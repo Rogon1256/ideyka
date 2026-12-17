@@ -1,4 +1,4 @@
-"""Три проверки регистрации на PostgreSQL."""
+"""Пять проверок регистрации и доступа на PostgreSQL."""
 import os
 
 import pytest
@@ -54,6 +54,25 @@ def register(client, login="alice", password=PASSWORD):
     return client.post("/api/register", json={"login": login, "password": password})
 
 
+def login(client, name):
+    response = client.post("/api/login", json={"login": name, "password": PASSWORD})
+    assert response.status_code == 200
+    return response.json()["id"]
+
+
+def create_shared_example(client):
+    for name in ("alice", "bob", "charlie"):
+        assert register(client, name).status_code == 201
+    login(client, "alice")
+    response = client.post("/api/ideas", json={"text": "Проверить новую идею", "worked": False})
+    assert response.status_code == 201
+    return response.json()["id"]
+
+
+def grant(client, idea_id, **rights):
+    return client.put(f"/api/ideas/{idea_id}/permissions", json={"login": "bob", **rights})
+
+
 def test_successful_registration(client, database):
     assert register(client).status_code == 201
     with database() as db:
@@ -73,3 +92,24 @@ def test_weak_password(client):
     response = register(client, password="weak")
     assert response.status_code == 422
     assert "weak" not in response.text
+
+
+def test_editor_can_read_edit_text_and_toggle_both_ways(client):
+    idea = create_shared_example(client)
+    assert grant(client, idea, can_read=True, can_update=True).status_code == 200
+    login(client, "bob")
+    assert client.get(f"/api/ideas/{idea}").status_code == 200
+    assert client.patch(f"/api/ideas/{idea}", json={"text": "Идея сработала", "worked": True}).status_code == 204
+    data = client.get(f"/api/ideas/{idea}").json()
+    assert data["text"] == "Идея сработала" and data["worked"] is True
+    assert client.patch(f"/api/ideas/{idea}", json={"worked": False}).status_code == 204
+    assert client.get(f"/api/ideas/{idea}").json()["worked"] is False
+
+
+def test_user_without_permissions_is_denied(client):
+    idea = create_shared_example(client)
+    login(client, "charlie")
+    assert client.get("/api/ideas").json() == []
+    assert client.get(f"/api/ideas/{idea}").status_code == 403
+    assert client.patch(f"/api/ideas/{idea}", json={"worked": True}).status_code == 403
+    assert client.delete(f"/api/ideas/{idea}").status_code == 403

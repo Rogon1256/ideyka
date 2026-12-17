@@ -1,6 +1,6 @@
 import re
 import string
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
 
 class StrictModel(BaseModel):
@@ -23,3 +23,43 @@ class RegisterIn(StrictModel):
 class LoginIn(StrictModel):
     login: str = Field(min_length=1, max_length=32)
     password: str = Field(min_length=1, max_length=128, repr=False)
+
+
+class IdeaIn(StrictModel):
+    text: str = Field(min_length=1, max_length=5000)
+    worked: StrictBool = False
+
+    @field_validator("text")
+    @classmethod
+    def nonblank(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("Идейка не может быть пустой.")
+        return value
+
+
+class IdeaPatch(StrictModel):
+    text: str | None = Field(default=None, min_length=1, max_length=5000)
+    worked: StrictBool | None = None
+
+    @field_validator("text")
+    @classmethod
+    def nonblank(cls, value):
+        if value is not None:
+            value = value.strip()
+            if not value:
+                raise ValueError("Идейка не может быть пустой.")
+        return value
+
+    @model_validator(mode="after")
+    def supplied(self):
+        if not self.model_fields_set or any(getattr(self, f) is None for f in self.model_fields_set):
+            raise ValueError("Передайте text и/или worked, без null.")
+        return self
+
+
+class GrantIn(StrictModel):
+    login: str = Field(min_length=3, max_length=32, pattern=r"^[A-Za-z0-9._-]+$")
+    can_read: StrictBool = False
+    can_update: StrictBool = False
+    can_delete: StrictBool = False
