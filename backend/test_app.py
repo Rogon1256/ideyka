@@ -1,4 +1,4 @@
-"""Пять проверок регистрации и доступа на PostgreSQL."""
+"""Восемь проверок регистрации и дискреционного доступа на PostgreSQL."""
 import os
 
 import pytest
@@ -14,7 +14,7 @@ os.environ.setdefault("ARGON2_PARALLELISM", "1")
 
 from app.database import Base, get_db, settings
 from app.main import app, hasher
-from app.models import User
+from app.models import Permission, User
 
 PASSWORD = "StrongPass9!"
 
@@ -113,3 +113,37 @@ def test_user_without_permissions_is_denied(client):
     assert client.get(f"/api/ideas/{idea}").status_code == 403
     assert client.patch(f"/api/ideas/{idea}", json={"worked": True}).status_code == 403
     assert client.delete(f"/api/ideas/{idea}").status_code == 403
+
+
+def test_read_only_user_cannot_edit_or_delete(client):
+    idea = create_shared_example(client)
+    assert grant(client, idea, can_read=True).status_code == 200
+    login(client, "bob")
+    assert client.get(f"/api/ideas/{idea}").status_code == 200
+    assert client.patch(f"/api/ideas/{idea}", json={"text": "Новый текст"}).status_code == 403
+    assert client.delete(f"/api/ideas/{idea}").status_code == 403
+
+
+def test_only_owner_can_manage_and_revoke_permissions(client):
+    idea = create_shared_example(client)
+    assert grant(client, idea, can_read=True).status_code == 200
+    bob_id = login(client, "bob")
+    assert grant(client, idea, can_read=True, can_update=True).status_code == 403
+    assert client.delete(f"/api/ideas/{idea}/permissions/{bob_id}").status_code == 403
+    login(client, "alice")
+    assert client.delete(f"/api/ideas/{idea}/permissions/{bob_id}").status_code == 204
+    login(client, "bob")
+    assert client.get(f"/api/ideas/{idea}").status_code == 403
+
+
+def test_delete_permission_is_independent_and_removes_permissions(client, database):
+    idea = create_shared_example(client)
+    assert grant(client, idea, can_delete=True).status_code == 200
+    login(client, "bob")
+    assert client.get(f"/api/ideas/{idea}").status_code == 403
+    assert client.get("/api/ideas").json()[0]["text"] is None
+    assert client.delete(f"/api/ideas/{idea}").status_code == 204
+    login(client, "alice")
+    assert client.get(f"/api/ideas/{idea}").status_code == 404
+    with database() as db:
+        assert db.scalars(select(Permission)).all() == []

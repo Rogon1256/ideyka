@@ -1,4 +1,7 @@
 export type User = {id: number; login: string};
+export type Rights = {can_read: boolean; can_update: boolean; can_delete: boolean};
+export type Idea = {id: number; owner_id: number; owner_login: string; is_owner: boolean; permissions: Rights; text: string | null; worked: boolean | null};
+export type Grant = Rights & {user_id: number; login: string};
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
